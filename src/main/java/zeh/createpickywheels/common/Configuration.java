@@ -106,7 +106,7 @@ public class Configuration {
 		WINDMILLS_ENABLED = COMMON_BUILDER.comment("Enable windmills modifications?")
 				.define("windmillsEnabled", true);
 
-        WINDMILLS_BASE_BOOST = COMMON_BUILDER.comment("Penalty for Windmills placed on whitelisted but not on preferential biomes [windmills_boosted biome tag].")
+        WINDMILLS_BASE_BOOST = COMMON_BUILDER.comment("Boost for Windmills placed on preferential biomes [windmills_boosted biome tag].")
                 .defineInRange("windmillBaseBoost", 1.0, 0, Double.MAX_VALUE);
 
 		WINDMILLS_PENALTY = COMMON_BUILDER.comment("Penalty for Windmills placed on whitelisted but not on preferential biomes [windmills_boosted biome tag].")

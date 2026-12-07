@@ -1,6 +1,5 @@
 package zeh.createpickywheels.mixin;
 
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.bearing.BearingContraption;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
@@ -29,10 +28,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import zeh.createpickywheels.CreatePickyWheels;
 import zeh.createpickywheels.common.Configuration;
 import zeh.createpickywheels.common.PickyTags;
-import zeh.createpickywheels.common.util.BlockPosEntry;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -59,7 +56,7 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
     @Unique
     private final int createPickyWheels$searchedPerTick = 256;
     @Unique
-    List<BlockPosEntry> createPickyWheels$frontier = new ArrayList<>();
+    List<BlockPos> createPickyWheels$frontier = new ArrayList<>();
     @Unique
     Set<BlockPos> createPickyWheels$visited = new HashSet<>();
 
@@ -114,7 +111,7 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
         super.destroy();
     }
     @Unique
-    protected void createPickyWheels$search(List<BlockPosEntry> frontier, Set<BlockPos> visited) throws FluidManipulationBehaviour.ChunkNotLoadedException {
+    protected void createPickyWheels$search(List<BlockPos> frontier, Set<BlockPos> visited) throws FluidManipulationBehaviour.ChunkNotLoadedException {
         if (level == null) return;
         int maxBlocks = createPickyWheels$maxBlocks();
         int maxRange = createPickyWheels$maxRange();
@@ -139,8 +136,7 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
         }
 
         for (int i = 0; i < createPickyWheels$searchedPerTick && !frontier.isEmpty() && (visited.size() <= maxBlocks || createPickyWheels$currents <= createPickyWheels$requiredRangePoints()); i++) {
-            BlockPosEntry entry = frontier.removeFirst();
-            BlockPos currentPos = entry.pos();
+            BlockPos currentPos = frontier.removeFirst();
 
             if (currentPos.distSqr(createPickyWheels$root) > requiredRangeSq) createPickyWheels$currents++;
             if (visited.contains(currentPos)) continue; else visited.add(currentPos);
@@ -160,7 +156,7 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
                     if (level.getBlockState(offsetPos).isAir()) k++;
                     if (k >= 2 * deltaH/3)  {
                         offsetPos = currentPos.relative(side);
-                        frontier.add(new BlockPosEntry(offsetPos, entry.distance() + 1));
+                        frontier.add(offsetPos);
                         break;
                     }
                 }
@@ -231,7 +227,7 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
             for (Direction side : Iterate.directions) {
                 if (Iterate.directionsInAxis(movedContraption.getRotationAxis())[0] == side) continue;
                 if (Iterate.directionsInAxis(movedContraption.getRotationAxis())[1] == side) continue;
-                createPickyWheels$frontier.add(new BlockPosEntry(createPickyWheels$root.relative(side), 0));
+                createPickyWheels$frontier.add(createPickyWheels$root.relative(side));
             }
 
             int r = createPickyWheels$requiredRange(), x = createPickyWheels$root.getX(), z = createPickyWheels$root.getZ(), n = 0, h = 0;

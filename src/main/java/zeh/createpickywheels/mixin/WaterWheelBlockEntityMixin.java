@@ -37,7 +37,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import zeh.createpickywheels.CreatePickyWheels;
 import zeh.createpickywheels.common.Configuration;
 import zeh.createpickywheels.common.PickyTags;
-import zeh.createpickywheels.common.util.BlockPosEntry;
 
 import java.util.*;
 
@@ -55,12 +54,9 @@ public abstract class WaterWheelBlockEntityMixin extends GeneratingKineticBlockE
 	boolean createPickyWheels$hasValidSource = false;
 
 	@Unique
-	public BlockPos createPickyWheels$root;
-
-	@Unique
 	private final int createPickyWheels$searchedPerTick = 256;
 	@Unique
-	List<BlockPosEntry> createPickyWheels$frontier = new ArrayList<>();
+	List<BlockPos> createPickyWheels$frontier = new ArrayList<>();
 	@Unique
 	Set<BlockPos> createPickyWheels$visited = new HashSet<>();
 
@@ -131,31 +127,29 @@ public abstract class WaterWheelBlockEntityMixin extends GeneratingKineticBlockE
 	}
 
 	@Unique
-	protected void createPickyWheels$search(Fluid fluid, List<BlockPosEntry> frontier, Set<BlockPos> visited) throws ChunkNotLoadedException {
+	protected void createPickyWheels$search(Fluid fluid, List<BlockPos> frontier, Set<BlockPos> visited) throws ChunkNotLoadedException {
 		int maxBlocks = createPickyWheels$maxBlocks();
 		int maxRange = createPickyWheels$maxRange();
 		int maxRangeSq = maxRange * maxRange;
 
 		for (int i = 0; i < createPickyWheels$searchedPerTick && !frontier.isEmpty() && (visited.size() <= maxBlocks); i++) {
-			BlockPosEntry entry = frontier.removeFirst();
-			BlockPos currentPos = entry.pos();
+			BlockPos currentPos = frontier.removeFirst();
 			if (visited.contains(currentPos)) continue; else visited.add(currentPos);
 			if (level != null && !level.isLoaded(currentPos)) throw new ChunkNotLoadedException();
 
 			FluidState fluidState = level != null ? level.getFluidState(currentPos) : null;
 			if (fluidState == null || fluidState.isEmpty()) continue;
 
-			Fluid currentFluid = FluidHelper.convertToStill(fluidState.getType());
-			if (!currentFluid.isSame(FluidHelper.convertToStill(fluid))) continue;
-
 			for (Direction side : Iterate.directions) {
 				BlockPos offsetPos = currentPos.relative(side);
 				if (!level.isLoaded(offsetPos)) throw new ChunkNotLoadedException();
-				if (visited.contains(offsetPos) || offsetPos.distSqr(createPickyWheels$root) > maxRangeSq) continue;
+				if (visited.contains(offsetPos) || offsetPos.distSqr(worldPosition) > maxRangeSq) continue;
 				FluidState nextFluidState = level.getFluidState(offsetPos);
 				if (nextFluidState.isEmpty()) continue;
+				Fluid nextFluid = FluidHelper.convertToStill(nextFluidState.getType());
+				if (!nextFluid.isSame(FluidHelper.convertToStill(fluid))) continue;
 				if (createPickyWheels$canPullFluidsFrom(level.getBlockState(offsetPos), offsetPos)) {
-					frontier.add(new BlockPosEntry(offsetPos, entry.distance() + 1));
+					frontier.add(offsetPos);
 				}
 			}
 		}
@@ -202,19 +196,20 @@ public abstract class WaterWheelBlockEntityMixin extends GeneratingKineticBlockE
 		if (level == null || level.isClientSide()) return;
 		if (!createPickyWheels$inBiome || !createPickyWheels$hasValidSource) return;
 		if (!createPickyWheels$frontier.isEmpty()) {
-			Fluid fluid = level.getFluidState(createPickyWheels$root).getType();
+			Fluid fluid = level.getFluidState(createPickyWheels$frontier.getFirst()).getType();
 			if (fluid != Fluids.EMPTY) createPickyWheels$continueSearch(fluid);
 			return;
 		}
 		if (createPickyWheels$revalidateIn > 0) createPickyWheels$revalidateIn--;
 		if (createPickyWheels$revalidateIn == 0) {
 			createPickyWheels$visited.clear();
-			createPickyWheels$frontier.add(new BlockPosEntry(createPickyWheels$root, 0));
+			createPickyWheels$frontier.addAll(createPickyWheels$powerSource);
 		}
 	}
 
 	@Unique
 	public boolean createPickyWheels$isPowerSourceViable() {
+		if(Configuration.WATERWHEELS_SOURCE_FLOW.get()) return true;
 		if (getSize() == 1 && createPickyWheels$powerSource.size() == 1) return true;
 		if (getSize() == 2 && createPickyWheels$powerSource.size() <= 3  && !createPickyWheels$powerSource.isEmpty()) {
 			BlockPos first = null;
@@ -266,7 +261,6 @@ public abstract class WaterWheelBlockEntityMixin extends GeneratingKineticBlockE
 			}
 		}
 
-		createPickyWheels$root = !createPickyWheels$powerSource.isEmpty() ? createPickyWheels$powerSource.getFirst() : worldPosition;
 		createPickyWheels$hasValidSource = createPickyWheels$isPowerSourceViable();
 
 		float optimalRPMMulti, optimalSTRESSMulti;

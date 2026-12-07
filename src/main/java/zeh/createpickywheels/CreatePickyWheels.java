@@ -16,7 +16,7 @@ public class CreatePickyWheels {
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final BooleanProperty PICKY = BooleanProperty.create("picky");
 
-    public CreatePickyWheels(ModContainer modContainer, IEventBus modEventBus) {
+    public CreatePickyWheels(IEventBus eventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, Configuration.COMMON_CONFIG);
     }
     
