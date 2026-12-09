@@ -8,4 +8,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'CreatePickyWheels'
+rootProject.name = "$mod_id"

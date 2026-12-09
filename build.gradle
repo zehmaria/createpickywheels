@@ -2,19 +2,18 @@ plugins {
     id("idea")
     id("eclipse")
     id("maven-publish")
-    id("net.kyori.blossom") version "2.1.0" // https://github.com/KyoriPowered/blossom
+    id("net.kyori.blossom") version "2.2.0" // https://github.com/KyoriPowered/blossom
     id("dev.ithundxr.silk") version "1.0.1" // https://github.com/ithundxr/silk
-    id("net.neoforged.moddev") version "2.0.107" // https://projects.neoforged.net/neoforged/ModDevGradle
-    id("me.modmuss50.mod-publish-plugin") version "0.8.4" // https://github.com/modmuss50/mod-publish-plugin
-    id("org.jetbrains.gradle.plugin.idea-ext") version "1.1.8" // https://github.com/JetBrains/gradle-idea-ext-plugin
+    id("net.neoforged.moddev") version "2.0.141" // https://projects.neoforged.net/neoforged/ModDevGradle
+    id("me.modmuss50.mod-publish-plugin") version "1.1.0" // https://github.com/modmuss50/mod-publish-plugin
 }
 
-apply(from: "./gradle/java.gradle")
+group = mod_author + '.' + mod_id // http://maven.apache.org/guides/mini/guide-naming-conventions.html
+version = minecraft_version + '-' + create_version + '-' + mod_version
 
-base {
-    version = minecraft_version + '-' + create_version + '-' + mod_version
-    group = mod_author + '.' + mod_id // http://maven.apache.org/guides/mini/guide-naming-conventions.html
-    archivesName = mod_id + "-neoforge"
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    //withSourcesJar()
 }
 
 println("Java: ${System.getProperty("java.version")}, JVM: ${System.getProperty("java.vm.version")} (${System.getProperty("java.vendor")}), Arch: ${System.getProperty("os.arch")}")
@@ -29,7 +28,9 @@ idea {
 neoForge {
     version = neo_version
 
-    //accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
+    accessTransformers {
+        publish(file("src/main/resources/META-INF/accesstransformer.cfg"))
+    }
 
     if (parchment_version != "none") {
         parchment {
@@ -85,10 +86,6 @@ neoForge {
     }
 }
 
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
-
 repositories {
     maven { url = "https://maven.ithundxr.dev/snapshots" } // Registrate
     maven { url = "https://maven.createmod.net" } // Ponder, Flywheel
@@ -96,9 +93,12 @@ repositories {
     maven { url = "https://www.cursemaven.com" }
 }
 
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
-    //implementation "net.neoforged:neoforge:${neo_version}"
-    
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
     implementation("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
@@ -111,16 +111,15 @@ sourceSets.main.resources {
 }
 
 jar {
-    String name = base.archivesName.get()
-
     from("LICENSE") {
-        rename { "${it}_$name" }
+        rename { "${mod_name}_${it}" }
     }
-
-    manifest.attributes([
-            "MixinConfigs": "createpickywheels.mixins.json"
-    ])
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
+
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
@@ -140,8 +139,5 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     into("build/generated/sources/modMetadata")
 }
 
-// Include the output of "generateModMetadata" as an input directory for the build
-// this works with both building through Gradle and the IDE.
 sourceSets.main.resources.srcDir(generateModMetadata)
-// To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask(generateModMetadata)
