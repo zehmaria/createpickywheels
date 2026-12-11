@@ -7,6 +7,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 
 public class PickyTags {
+    public static final TagKey<Biome> TFC_WHITELIST = create("tfc_whitelist");
     public static final TagKey<Biome> WATERWHEELS_WHITELIST = create("waterwheels_whitelist");
     public static final TagKey<Biome> WATERWHEELS_BOOSTED = create("waterwheels_boosted");
     public static final TagKey<Biome> WINDMILLS_WHITELIST = create("windmills_whitelist");

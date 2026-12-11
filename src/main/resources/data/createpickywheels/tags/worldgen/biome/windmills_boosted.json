@@ -1,9 +1,9 @@
 {
   "values": [
-    "#minecraft:is_ocean",
-    "#minecraft:is_deep_ocean",
-    "#minecraft:is_badlands",
-    "#minecraft:is_mountain",
+    "#c:is_ocean",
+    "#c:is_deep_ocean",
+    "#c:is_badlands",
+    "#c:is_mountain",
     "#c:is_desert",
     "#c:is_plains"
   ]

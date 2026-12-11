@@ -1,6 +1,7 @@
 {
   "values": [
-    "#minecraft:is_overworld",
-    "#createpickywheels:windmills_boosted"
+    "#c:is_overworld",
+    "#createpickywheels:windmills_boosted",
+    "#createpickywheels:tfc_whitelist"
   ]
 }
