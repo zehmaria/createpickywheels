@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -118,6 +119,7 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
         int maxRangeSq = maxRange * maxRange;
         int requiredRange = createPickyWheels$requiredRange();
         int requiredRangeSq = requiredRange * requiredRange;
+        boolean emptyTag = BuiltInRegistries.BLOCK.getTag(PickyTags.WINDMILLS_NON_OBSTRUCTIVE).isEmpty();
 
         Axis axis = movedContraption.getRotationAxis();
         AABB box = movedContraption.getBoundingBox();
@@ -154,6 +156,8 @@ public abstract class WindmillBearingBlockEntityMixin extends MechanicalBearingB
                     offsetPos = offsetPos.relative(dirA);
                     if (!level.isLoaded(offsetPos)) throw new FluidManipulationBehaviour.ChunkNotLoadedException();
                     if (level.getBlockState(offsetPos).isAir()) k++;
+                    if (!emptyTag)
+                        if (level.getBlockState(offsetPos).is(PickyTags.WINDMILLS_NON_OBSTRUCTIVE)) k++;
                     if (k >= 2 * deltaH/3)  {
                         offsetPos = currentPos.relative(side);
                         frontier.add(offsetPos);
